@@ -29,7 +29,7 @@ Se um dia passar do limite gratuito, o plano pago sai por cerca de US$ 0,20 por 
    ```
    pythonw "C:\caminho\da\pasta\main.py"
    ```
-6. Abra pelo atalho → aba **Configuração** → cole a chave → **Salvar**.
+6. Abra pelo atalho. Na primeira vez, a **tela de boas-vindas** guia a criação e o teste da chave do Groq e verifica se o VB-Cable está instalado. Dá para reabrir em **Configuração → Assistente inicial**.
 
 > O `run.bat` e o `build.bat` podem ser bloqueados pelo **Controle Inteligente de Aplicativos** do Windows 11.
 > Use o atalho acima. Não desligue essa proteção, porque ela não pode ser religada sem reinstalar o Windows.

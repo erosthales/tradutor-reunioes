@@ -36,7 +36,7 @@ class Overlay(tk.Toplevel):
         self._styles()
         self.text.configure(state="disabled")
 
-        grip = tk.Label(self, text="◢", fg="#555", bg="#111", cursor="size_nw_se")
+        grip = tk.Label(self, text="◢", fg="#555", bg="#111", cursor="size_nw_se" if sys.platform == "win32" else "bottom_right_corner")
         grip.place(relx=1.0, rely=1.0, anchor="se")
         grip.bind("<B1-Motion>", self._resize)
 

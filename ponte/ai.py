@@ -142,6 +142,25 @@ class AI:
         return out.strip('"“”')
 
 
+def check_key(api_key: str, base_url: str) -> tuple[bool, str]:
+    """Confere se a chave funciona (lista os modelos; não gasta cota)."""
+    from openai import APIConnectionError, AuthenticationError, OpenAI, PermissionDeniedError
+    key = (api_key or "").strip()
+    if not key:
+        return False, "Cole a chave primeiro."
+    if "groq.com" in (base_url or "") and not key.startswith("gsk_"):
+        return False, "A chave do Groq começa com gsk_. Confira se copiou inteira."
+    try:
+        OpenAI(api_key=key, base_url=base_url or None, max_retries=0, timeout=15).models.list()
+        return True, "Chave válida!"
+    except (AuthenticationError, PermissionDeniedError):
+        return False, "Chave recusada. Crie outra em console.groq.com/keys e cole de novo."
+    except APIConnectionError:
+        return False, "Sem conexão com a internet ou com o Groq. Tente de novo."
+    except Exception as e:
+        return False, f"Não foi possível testar: {e}"
+
+
 # ---------- voz (Edge TTS, grátis) ----------
 def synthesize(text: str, lang: str, out_sr: int = 48000) -> np.ndarray:
     """Gera a fala em float32 mono na taxa out_sr."""

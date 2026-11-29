@@ -48,6 +48,9 @@ class Config:
     my_lang: str = "pt"         # idioma em que você fala
     meeting_lang: str = "en"    # idioma para o qual sua fala é interpretada
 
+    # Primeira configuração concluída (tela de boas-vindas)
+    onboarded: bool = False
+
     # Funções
     subtitles: bool = True
     interpreter: bool = False

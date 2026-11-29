@@ -27,6 +27,14 @@ def list_devices() -> dict:
     }
 
 
+def has_vbcable() -> bool:
+    """True se o VB-Cable estiver instalado (aparece a saída 'CABLE Input')."""
+    try:
+        return any("cable input" in n.lower() for n in list_devices()["speakers"])
+    except Exception:
+        return False
+
+
 def get_loopback(name: str = ""):
     sc = _sc()
     spk = _find(sc.all_speakers(), name) if name else sc.default_speaker()

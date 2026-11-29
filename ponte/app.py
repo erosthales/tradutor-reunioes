@@ -11,6 +11,11 @@ LANG_NAMES = list(LANGS.values())
 CODE_BY_NAME = {v: k for k, v in LANGS.items()}
 
 
+def _has_cable() -> bool:
+    from .audio import has_vbcable
+    return has_vbcable()
+
+
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -26,6 +31,8 @@ class App(tk.Tk):
             pass
         self._build()
         self.protocol("WM_DELETE_WINDOW", self._close)
+        if not self.cfg.onboarded or not self.cfg.api_key:
+            self.after(300, self.show_welcome)
 
     # ---------- interface ----------
     def _build(self):
@@ -73,8 +80,11 @@ class App(tk.Tk):
         st = ttk.Frame(nb, padding=8)
         nb.add(st, text="Configuração")
         self.v_key = self._entry(st, "Chave da API (Groq):", self.cfg.api_key, 0, show="•")
-        ttk.Label(st, text="Crie grátis em console.groq.com/keys", foreground="#888").grid(
-            row=1, column=1, sticky="w", padx=10)
+        keyrow = ttk.Frame(st)
+        keyrow.grid(row=1, column=1, sticky="w", padx=10)
+        ttk.Button(keyrow, text="Testar chave", command=self._test_key).pack(side="left")
+        self.key_msg = ttk.Label(keyrow, text="Crie grátis em console.groq.com/keys", foreground="#888")
+        self.key_msg.pack(side="left", padx=8)
         self.v_url = self._entry(st, "URL da API:", self.cfg.base_url, 2)
         self.v_stt = self._entry(st, "Modelo de fala:", self.cfg.stt_model, 3)
         self.v_llm = self._entry(st, "Modelo de tradução:", self.cfg.llm_model, 4)
@@ -92,7 +102,10 @@ class App(tk.Tk):
         self.v_pass = self._check(st, "Repassar minha voz original quando não estiver traduzindo",
                                   self.cfg.passthrough, 12)
         self.v_dir = self._entry(st, "Pasta das notas:", self.cfg.notes_dir, 13)
-        ttk.Button(st, text="Salvar", command=self._save).grid(row=14, column=1, sticky="e", padx=10, pady=10)
+        bot = ttk.Frame(st)
+        bot.grid(row=14, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
+        ttk.Button(bot, text="Assistente inicial", command=self.show_welcome).pack(side="left")
+        ttk.Button(bot, text="Salvar", command=self._save).pack(side="right")
         st.columnconfigure(1, weight=1)
 
     def _combo(self, parent, label, code, row):
@@ -145,6 +158,34 @@ class App(tk.Tk):
         if not quiet:
             self.status.set("Configuração salva")
 
+    # ---------- boas-vindas ----------
+    def show_welcome(self):
+        from .onboarding import Welcome
+        self._save(quiet=True)
+        Welcome(self, self.cfg, on_done=self._after_welcome)
+
+    def _after_welcome(self, cfg):
+        self.v_key.set(cfg.api_key)
+        self.v_interp.set(cfg.interpreter)
+        self.v_meet_lang.set(LANGS.get(cfg.meeting_lang, LANG_NAMES[1]))
+        self.status.set("Pronto — clique em Iniciar" if cfg.api_key else "Falta a chave da API (aba Configuração)")
+
+    def _test_key(self):
+        from .ai import check_key
+        self.key_msg.configure(text="Testando…", foreground="#555")
+        key, url = self.v_key.get().strip(), self.v_url.get().strip()
+
+        box = []
+        threading.Thread(target=lambda: box.append(check_key(key, url)), daemon=True).start()
+
+        def poll():
+            if not box:
+                self.after(100, poll)
+                return
+            ok, msg = box[0]
+            self.key_msg.configure(text=("✓ " if ok else "✗ ") + msg, foreground="#1a7f37" if ok else "#c62828")
+        self.after(100, poll)
+
     # ---------- ações ----------
     def start(self):
         self._save(quiet=True)
@@ -152,6 +193,16 @@ class App(tk.Tk):
             messagebox.showwarning("Ponte", "Informe a chave da API na aba Configuração.\n"
                                             "É grátis em console.groq.com/keys")
             return
+        if self.cfg.interpreter and self.cfg.cable_device.lower().startswith("cable") and not _has_cable():
+            open_page = messagebox.askyesno(
+                "Ponte", "A interpretação da sua voz precisa do VB-Cable, que ainda não está instalado.\n\n"
+                         "As legendas e as notas vão funcionar normalmente.\n\n"
+                         "Abrir a página de download do VB-Cable?")
+            if open_page:
+                import webbrowser
+                webbrowser.open("https://vb-audio.com/Cable/")
+            self.cfg.interpreter = False
+            self.v_interp.set(False)
         from .engine import Session
         try:
             self.session = Session(self.cfg)
