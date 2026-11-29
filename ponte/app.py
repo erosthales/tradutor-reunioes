@@ -76,8 +76,10 @@ class App(tk.Tk):
 
         ttk.Separator(main).grid(row=3, column=0, columnspan=2, sticky="ew", pady=8)
         self.v_subs = self._check(main, "Legendas ao vivo (janela flutuante)", self.cfg.subtitles, 4)
-        self.v_interp = self._check(main, f"Interpretação da minha voz (segure '{self.cfg.hotkey}')",
-                                    self.cfg.interpreter, 5)
+        self.v_interp_lbl = tk.StringVar(value=f"Interpretação da minha voz (segure '{self.cfg.hotkey}')")
+        self.v_interp = tk.BooleanVar(value=self.cfg.interpreter)
+        ttk.Checkbutton(main, textvariable=self.v_interp_lbl, variable=self.v_interp).grid(
+            row=5, column=0, columnspan=2, sticky="w", padx=10, pady=3)
         self.v_notes = self._check(main, "Notas da reunião (transcrição + resumo)", self.cfg.notes, 6)
         self.v_mymic = self._check(main, "Transcrever meu microfone nas notas (use fone)",
                                    self.cfg.transcribe_my_mic, 7)
@@ -121,7 +123,11 @@ class App(tk.Tk):
         self.v_llm = self._entry(st, "Modelo de tradução:", self.cfg.llm_model, 4)
         self.v_reason = self._entry(st, "Esforço de raciocínio:", self.cfg.reasoning_effort, 5)
         self.v_gloss = self._entry(st, "Glossário (vírgulas):", self.cfg.glossary, 6)
-        self.v_hotkey = self._entry(st, "Tecla do intérprete:", self.cfg.hotkey, 7)
+        from .engine import HOTKEYS
+        ttk.Label(st, text="Tecla do intérprete:").grid(row=7, column=0, sticky="w", padx=10, pady=4)
+        self.v_hotkey = tk.StringVar(value=self.cfg.hotkey)
+        ttk.Combobox(st, textvariable=self.v_hotkey, values=list(HOTKEYS), state="readonly").grid(
+            row=7, column=1, sticky="ew", padx=10, pady=4)
 
         devs = self._devices()
         self.v_loop = self._combo_free(st, "Saída a ouvir:", self.cfg.loopback_device, devs["speakers"], 8)
@@ -183,6 +189,7 @@ class App(tk.Tk):
         c.stt_model, c.llm_model = self.v_stt.get().strip(), self.v_llm.get().strip()
         c.reasoning_effort, c.glossary = self.v_reason.get().strip(), self.v_gloss.get().strip()
         c.hotkey = self.v_hotkey.get().strip() or "right ctrl"
+        self.v_interp_lbl.set(f"Interpretação da minha voz (segure '{c.hotkey}')")
         c.loopback_device, c.mic_device = self.v_loop.get().strip(), self.v_mic.get().strip()
         c.cable_device, c.passthrough = self.v_cable.get().strip(), self.v_pass.get()
         c.notes_dir = self.v_dir.get().strip() or c.notes_dir
