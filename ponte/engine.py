@@ -202,7 +202,7 @@ class Interpreter(threading.Thread):
                 line = Line(datetime.now(), "Eu", self.cfg.my_lang, text, out)
                 self.s.transcript.add(line)
                 self.s.events.put(("line", line))
-                voice = synthesize(out, self.cfg.meeting_lang, audio.CAP_SR)
+                voice = synthesize(out, self.cfg.meeting_lang, audio.CAP_SR, self.cfg.voice_gender)
                 t3 = time.perf_counter()
                 with self.tts_lock:
                     self.tts = np.concatenate([self.tts, voice])

@@ -170,13 +170,14 @@ def check_key(api_key: str, base_url: str) -> tuple[bool, str]:
 
 
 # ---------- voz (Edge TTS, grátis) ----------
-def synthesize(text: str, lang: str, out_sr: int = 48000) -> np.ndarray:
+def synthesize(text: str, lang: str, out_sr: int = 48000, gender: str = "male") -> np.ndarray:
     """Gera a fala em float32 mono na taxa out_sr."""
     import edge_tts
     import miniaudio
 
     async def _run() -> bytes:
-        com = edge_tts.Communicate(text, VOICES.get(lang, VOICES["en"]))
+        voices = VOICES.get(gender, VOICES["male"])
+        com = edge_tts.Communicate(text, voices.get(lang, voices["en"]))
         data = b""
         async for chunk in com.stream():
             if chunk["type"] == "audio":

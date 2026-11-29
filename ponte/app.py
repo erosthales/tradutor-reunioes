@@ -11,6 +11,7 @@ from . import notes
 from .config import LANGS, Config
 
 LANG_NAMES = list(LANGS.values())
+VOICE_NAMES = {"male": "Masculina", "female": "Feminina"}
 CODE_BY_NAME = {v: k for k, v in LANGS.items()}
 
 
@@ -73,26 +74,30 @@ class App(tk.Tk):
         self.v_sub_lang = self._combo(main, "Legendas e notas em:", self.cfg.subtitle_lang, 0)
         self.v_my_lang = self._combo(main, "Eu falo em:", self.cfg.my_lang, 1)
         self.v_meet_lang = self._combo(main, "Interpretar minha fala para:", self.cfg.meeting_lang, 2)
+        ttk.Label(main, text="Voz da interpretação:").grid(row=3, column=0, sticky="w", padx=10, pady=4)
+        self.v_voice = tk.StringVar(value=VOICE_NAMES.get(self.cfg.voice_gender, "Masculina"))
+        ttk.Combobox(main, textvariable=self.v_voice, values=list(VOICE_NAMES.values()), state="readonly",
+                     width=18).grid(row=3, column=1, sticky="w", padx=10, pady=4)
 
-        ttk.Separator(main).grid(row=3, column=0, columnspan=2, sticky="ew", pady=8)
-        self.v_subs = self._check(main, "Legendas ao vivo (janela flutuante)", self.cfg.subtitles, 4)
+        ttk.Separator(main).grid(row=4, column=0, columnspan=2, sticky="ew", pady=8)
+        self.v_subs = self._check(main, "Legendas ao vivo (janela flutuante)", self.cfg.subtitles, 5)
         self.v_interp_lbl = tk.StringVar(value=f"Interpretação da minha voz (segure '{self.cfg.hotkey}')")
         self.v_interp = tk.BooleanVar(value=self.cfg.interpreter)
         ttk.Checkbutton(main, textvariable=self.v_interp_lbl, variable=self.v_interp).grid(
-            row=5, column=0, columnspan=2, sticky="w", padx=10, pady=3)
-        self.v_notes = self._check(main, "Notas da reunião (transcrição + resumo)", self.cfg.notes, 6)
+            row=6, column=0, columnspan=2, sticky="w", padx=10, pady=3)
+        self.v_notes = self._check(main, "Notas da reunião (transcrição + resumo)", self.cfg.notes, 7)
         self.v_mymic = self._check(main, "Transcrever meu microfone nas notas (use fone)",
-                                   self.cfg.transcribe_my_mic, 7)
+                                   self.cfg.transcribe_my_mic, 8)
 
         btns = ttk.Frame(main)
-        btns.grid(row=8, column=0, columnspan=2, pady=14)
+        btns.grid(row=9, column=0, columnspan=2, pady=14)
         self.b_start = ttk.Button(btns, text="▶  Iniciar", command=self.start, width=16)
         self.b_start.pack(side="left", padx=4)
         self.b_stop = ttk.Button(btns, text="■  Parar", command=self.stop, width=16, state="disabled")
         self.b_stop.pack(side="left", padx=4)
 
         btns2 = ttk.Frame(main)
-        btns2.grid(row=9, column=0, columnspan=2)
+        btns2.grid(row=10, column=0, columnspan=2)
         self.b_notes = ttk.Button(btns2, text="📝  Gerar notas", command=self.make_notes, state="disabled")
         self.b_notes.pack(side="left", padx=4)
         ttk.Button(btns2, text="📂  Abrir pasta", command=self.open_folder).pack(side="left", padx=4)
@@ -100,13 +105,13 @@ class App(tk.Tk):
 
         self.status = tk.StringVar(value="Pronto")
         ttk.Label(main, textvariable=self.status, foreground="#555", wraplength=440).grid(
-            row=10, column=0, columnspan=2, sticky="w", pady=(16, 2))
+            row=11, column=0, columnspan=2, sticky="w", pady=(16, 2))
         self.v_print = tk.BooleanVar(value=False)
         ttk.Checkbutton(main, text="Mostrar as legendas em prints e no compartilhamento de tela",
                         variable=self.v_print, command=self._apply_print).grid(
-            row=12, column=0, columnspan=2, sticky="w", padx=10, pady=(10, 0))
+            row=13, column=0, columnspan=2, sticky="w", padx=10, pady=(10, 0))
         self.usage = tk.StringVar(value="")
-        ttk.Label(main, textvariable=self.usage, foreground="#888").grid(row=11, column=0, columnspan=2, sticky="w")
+        ttk.Label(main, textvariable=self.usage, foreground="#888").grid(row=12, column=0, columnspan=2, sticky="w")
         main.columnconfigure(1, weight=1)
 
         # Aba de configuração
@@ -183,6 +188,7 @@ class App(tk.Tk):
         c.subtitle_lang = CODE_BY_NAME[self.v_sub_lang.get()]
         c.my_lang = CODE_BY_NAME[self.v_my_lang.get()]
         c.meeting_lang = CODE_BY_NAME[self.v_meet_lang.get()]
+        c.voice_gender = {v: k for k, v in VOICE_NAMES.items()}.get(self.v_voice.get(), "male")
         c.subtitles, c.interpreter = self.v_subs.get(), self.v_interp.get()
         c.notes, c.transcribe_my_mic = self.v_notes.get(), self.v_mymic.get()
         c.api_key, c.base_url = self.v_key.get().strip(), self.v_url.get().strip()

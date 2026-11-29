@@ -11,12 +11,20 @@ LANGS = {
     "it": "Italiano",
 }
 
-# Vozes neurais do Edge TTS (grátis) para a interpretação
+# Vozes neurais do Edge TTS (grátis) para a interpretação, por gênero e idioma
 VOICES = {
-    "pt": "pt-BR-AntonioNeural",
-    "en": "en-US-GuyNeural",
-    "es": "es-ES-AlvaroNeural",
-    "it": "it-IT-DiegoNeural",
+    "male": {
+        "pt": "pt-BR-AntonioNeural",
+        "en": "en-US-GuyNeural",
+        "es": "es-ES-AlvaroNeural",
+        "it": "it-IT-DiegoNeural",
+    },
+    "female": {
+        "pt": "pt-BR-FranciscaNeural",
+        "en": "en-US-JennyNeural",
+        "es": "es-ES-ElviraNeural",
+        "it": "it-IT-ElsaNeural",
+    },
 }
 
 
@@ -47,6 +55,7 @@ class Config:
     subtitle_lang: str = "pt"   # idioma em que você lê as legendas e as notas
     my_lang: str = "pt"         # idioma em que você fala
     meeting_lang: str = "en"    # idioma para o qual sua fala é interpretada
+    voice_gender: str = "male"  # voz da interpretação: "male" ou "female"
 
     # Primeira configuração concluída (tela de boas-vindas)
     onboarded: bool = False
