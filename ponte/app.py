@@ -114,7 +114,7 @@ class App(tk.Tk):
         keyrow = ttk.Frame(st)
         keyrow.grid(row=1, column=1, sticky="w", padx=10)
         ttk.Button(keyrow, text="Testar chave", command=self._test_key).pack(side="left")
-        self.key_msg = ttk.Label(keyrow, text="Crie grátis em console.groq.com/keys", foreground="#888")
+        self.key_msg = ttk.Label(keyrow, text="Grátis em console.groq.com/keys", foreground="#888", wraplength=230)
         self.key_msg.pack(side="left", padx=8)
         self.v_url = self._entry(st, "URL da API:", self.cfg.base_url, 2)
         self.v_stt = self._entry(st, "Modelo de fala:", self.cfg.stt_model, 3)
