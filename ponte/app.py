@@ -99,6 +99,10 @@ class App(tk.Tk):
         self.status = tk.StringVar(value="Pronto")
         ttk.Label(main, textvariable=self.status, foreground="#555", wraplength=440).grid(
             row=10, column=0, columnspan=2, sticky="w", pady=(16, 2))
+        self.v_print = tk.BooleanVar(value=False)
+        ttk.Checkbutton(main, text="Mostrar as legendas em prints e no compartilhamento de tela",
+                        variable=self.v_print, command=self._apply_print).grid(
+            row=12, column=0, columnspan=2, sticky="w", padx=10, pady=(10, 0))
         self.usage = tk.StringVar(value="")
         ttk.Label(main, textvariable=self.usage, foreground="#888").grid(row=11, column=0, columnspan=2, sticky="w")
         main.columnconfigure(1, weight=1)
@@ -262,6 +266,14 @@ class App(tk.Tk):
         if self.overlay is None or not self.overlay.winfo_exists():
             self.overlay = Overlay(self, self.cfg)
         self.overlay.deiconify()
+        self._apply_print()
+
+    def _apply_print(self):
+        """Por padrão a legenda fica oculta em prints; esta opção libera (não fica salva)."""
+        if self.overlay is not None and self.overlay.winfo_exists():
+            want_hidden = not self.v_print.get()
+            if self.overlay.capture_hidden != want_hidden:
+                self.overlay._toggle_capture()
 
     def _poll(self):
         s = self.session
