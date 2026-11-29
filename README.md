@@ -67,3 +67,10 @@ ponte/
   notes.py     exportação para .md, .docx e .srt
   app.py       janela principal
 ```
+
+## Créditos e licença
+
+Inspirado no projeto [Cicada (知了)](https://github.com/wquguru/cicada), de [@wquguru](https://github.com/wquguru).
+O Ponte foi escrito do zero, em Python, e não reutiliza código do Cicada.
+
+Distribuído sob a licença [MIT](LICENSE).
