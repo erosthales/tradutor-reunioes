@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <!-- arco da ponte ligando as duas falas -->
+  <path d="M120 250 Q256 70 392 250" fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" opacity="0.95"/>
+  <!-- fala da esquerda (branca) -->
+  <rect x="56" y="232" width="176" height="128" rx="40" fill="#FFFFFF"/>
+  <path d="M96 352 L84 412 L148 356 Z" fill="#FFFFFF"/>
+  <rect x="92" y="272" width="104" height="18" rx="9" fill="#1E3A8A"/>
+  <rect x="92" y="304" width="68" height="18" rx="9" fill="#1E3A8A"/>
+  <!-- fala da direita (âmbar) -->
+  <rect x="280" y="232" width="176" height="128" rx="40" fill="#FBBF24"/>
+  <path d="M416 352 L428 412 L364 356 Z" fill="#FBBF24"/>
+  <rect x="316" y="272" width="104" height="18" rx="9" fill="#0F766E"/>
+  <rect x="352" y="304" width="68" height="18" rx="9" fill="#0F766E"/>
+</svg>

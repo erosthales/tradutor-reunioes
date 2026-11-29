@@ -1,5 +1,7 @@
 """Janela principal do Ponte."""
 import os
+import sys
+from pathlib import Path
 import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
@@ -9,6 +11,23 @@ from .config import LANGS, Config
 
 LANG_NAMES = list(LANGS.values())
 CODE_BY_NAME = {v: k for k, v in LANGS.items()}
+
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+
+
+def set_icon(win) -> None:
+    """Ícone da janela e da barra de tarefas."""
+    try:
+        if sys.platform == "win32":
+            import ctypes  # agrupa na barra de tarefas com o ícone do Ponte, não o do Python
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Ponte.TradutorReunioes")
+            win.iconbitmap(default=str(ASSETS / "icon.ico"))
+        else:
+            win._ponte_icon = tk.PhotoImage(file=str(ASSETS / "icon.png"))
+            win.iconphoto(True, win._ponte_icon)
+    except Exception:
+        pass
 
 
 def _has_cable() -> bool:
@@ -23,6 +42,7 @@ class App(tk.Tk):
         self.session = None
         self.overlay = None
         self.title("Ponte — tradutor de reuniões")
+        set_icon(self)
         self.geometry("520x640")
         self.minsize(480, 600)
         try:
