@@ -1,4 +1,5 @@
 """Janela principal do Ponte."""
+import logging
 import os
 import sys
 from pathlib import Path
@@ -53,6 +54,12 @@ class App(tk.Tk):
         self.protocol("WM_DELETE_WINDOW", self._close)
         if not self.cfg.onboarded or not self.cfg.api_key:
             self.after(300, self.show_welcome)
+        try:
+            n = notes.cleanup_old(self.cfg.notes_dir, self.cfg.keep_days)
+            if n:
+                self.status.set(f"{n} reunião(ões) antiga(s) apagada(s) (limite de {self.cfg.keep_days} dias)")
+        except Exception:
+            logging.exception("Limpeza")
 
     # ---------- interface ----------
     def _build(self):
@@ -122,8 +129,9 @@ class App(tk.Tk):
         self.v_pass = self._check(st, "Repassar minha voz original quando não estiver traduzindo",
                                   self.cfg.passthrough, 12)
         self.v_dir = self._entry(st, "Pasta das notas:", self.cfg.notes_dir, 13)
+        self.v_keep = self._entry(st, "Apagar reuniões após (dias, 0 = nunca):", str(self.cfg.keep_days), 14)
         bot = ttk.Frame(st)
-        bot.grid(row=14, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
+        bot.grid(row=16, column=0, columnspan=2, sticky="ew", padx=10, pady=10)
         ttk.Button(bot, text="Assistente inicial", command=self.show_welcome).pack(side="left")
         ttk.Button(bot, text="Salvar", command=self._save).pack(side="right")
         st.columnconfigure(1, weight=1)
@@ -174,6 +182,10 @@ class App(tk.Tk):
         c.loopback_device, c.mic_device = self.v_loop.get().strip(), self.v_mic.get().strip()
         c.cable_device, c.passthrough = self.v_cable.get().strip(), self.v_pass.get()
         c.notes_dir = self.v_dir.get().strip() or c.notes_dir
+        try:
+            c.keep_days = max(0, int(self.v_keep.get().strip() or 0))
+        except ValueError:
+            c.keep_days = 0
         c.save()
         if not quiet:
             self.status.set("Configuração salva")

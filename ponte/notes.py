@@ -1,4 +1,6 @@
 """Exporta transcrição e notas da reunião (Markdown, Word e legendas SRT)."""
+import shutil
+import time
 from pathlib import Path
 
 from .config import LANGS
@@ -111,3 +113,21 @@ def _rich(p, text: str) -> None:
     for i, part in enumerate(parts):
         if part:
             p.add_run(part).bold = i % 2 == 1
+
+
+def cleanup_old(base: str, days: int) -> int:
+    """Apaga pastas de reunião (AAAA-MM-DD_HHMM) mais antigas que `days`. Retorna quantas apagou."""
+    if not days or days <= 0:
+        return 0
+    root = Path(base)
+    if not root.is_dir():
+        return 0
+    limit = time.time() - days * 86400
+    removed = 0
+    for d in root.iterdir():
+        name = d.name
+        is_meeting = d.is_dir() and len(name) == 15 and name[4] == "-" and name[10] == "_"
+        if is_meeting and d.stat().st_mtime < limit:
+            shutil.rmtree(d, ignore_errors=True)
+            removed += 1
+    return removed

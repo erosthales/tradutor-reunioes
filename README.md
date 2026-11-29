@@ -51,10 +51,14 @@ Se um dia passar do limite gratuito, o plano pago sai por cerca de US$ 0,20 por 
 - **Limite gratuito:** quando a fila cresce, o app junta trechos num pedido só. Se o limite for atingido, ele espera sozinho e mostra o aviso no rodapé.
 - **Trocar de provedor:** qualquer API compatível com OpenAI serve. Para a OpenAI, por exemplo: URL `https://api.openai.com/v1`, modelos `gpt-4o-mini-transcribe` e `gpt-4o-mini`, e esforço de raciocínio vazio.
 
-## Privacidade
+## Privacidade e segurança
 
-O áudio vai para o provedor de IA escolhido (Groq, por padrão) só para ser transcrito. Nada é guardado em servidor próprio.
-Em reuniões de empresa, **confira a política de dados** antes de usar.
+- O áudio vai para o provedor de IA escolhido (Groq, por padrão) só para ser transcrito. O Ponte não tem servidor próprio.
+- A chave fica no **Gerenciador de Credenciais do Windows**, não em arquivo.
+- O app não lê o que você digita: a tecla de falar é consultada isoladamente, sem gancho de teclado.
+- **Avise os participantes** de que a reunião está sendo transcrita (LGPD), e confira a política de dados da sua empresa.
+
+Detalhes em [PRIVACY.md](PRIVACY.md) e [SECURITY.md](SECURITY.md).
 
 ## Estrutura
 
@@ -64,7 +68,8 @@ ponte/
   ai.py        Whisper, tradução, notas, TTS e espera nos limites
   engine.py    sessão: fila de trechos, legendas e intérprete com VB-Cable
   overlay.py   janela de legendas
-  notes.py     exportação para .md, .docx e .srt
+  notes.py     exportação para .md, .docx e .srt, e limpeza automática
+  onboarding.py  tela de boas-vindas
   app.py       janela principal
 ```
 

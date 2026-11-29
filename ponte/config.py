@@ -72,6 +72,7 @@ class Config:
     max_segment_s: float = 10.0
     overlay_font: int = 16
     overlay_lines: int = 4
+    keep_days: int = 0          # apaga reuniões salvas há mais de N dias (0 = nunca)
     notes_dir: str = field(default_factory=lambda: str(Path.home() / "Documents" / "Ponte"))
 
     @classmethod
@@ -87,10 +88,56 @@ class Config:
                         setattr(cfg, k, v)
             except Exception:
                 pass
-        if not cfg.api_key:
-            cfg.api_key = os.environ.get("GROQ_API_KEY", "") or os.environ.get("OPENAI_API_KEY", "")
+        if cfg.api_key:
+            # versões antigas guardavam a chave no config.json: move para o cofre do Windows
+            if _secret_set(cfg.api_key):
+                cfg.save()
+        else:
+            cfg.api_key = _secret_get() or os.environ.get("GROQ_API_KEY", "") or os.environ.get("OPENAI_API_KEY", "")
         return cfg
 
     def save(self) -> None:
+        data = asdict(self)
+        if _secret_set(self.api_key):
+            data["api_key"] = ""   # a chave fica no Gerenciador de Credenciais, não no arquivo
         p = config_dir() / "config.json"
-        p.write_text(json.dumps(asdict(self), indent=2, ensure_ascii=False), encoding="utf-8")
+        p.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+# ---------- chave da API no Gerenciador de Credenciais do Windows ----------
+_SERVICE, _USER = "Ponte", "api_key"
+
+
+def _secret_get() -> str:
+    try:
+        import keyring
+        return keyring.get_password(_SERVICE, _USER) or ""
+    except Exception:
+        return ""
+
+
+def _secret_set(value: str) -> bool:
+    """Guarda a chave no cofre do sistema. Retorna False se não houver cofre disponível."""
+    try:
+        import keyring
+        if value:
+            keyring.set_password(_SERVICE, _USER, value)
+        else:
+            try:
+                keyring.delete_password(_SERVICE, _USER)
+            except Exception:
+                pass
+        return True
+    except Exception:
+        return False
+
+
+def safe_base_url(url: str) -> str:
+    """Só aceita HTTPS (a chave viajaria aberta em HTTP), exceto servidores locais."""
+    from urllib.parse import urlparse
+    u = urlparse((url or "").strip())
+    if u.scheme == "https" and u.hostname:
+        return url.strip()
+    if u.scheme == "http" and u.hostname in ("localhost", "127.0.0.1", "::1"):
+        return url.strip()
+    raise ValueError("A URL da API precisa começar com https:// (por segurança da sua chave).")

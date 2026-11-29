@@ -149,11 +149,6 @@ class Interpreter(threading.Thread):
     def stop(self) -> None:
         self.stop_evt.set()
         self.jobs.put(None)
-        try:
-            import keyboard
-            keyboard.unhook_all()
-        except Exception:
-            pass
 
     # ---------- tecla ----------
     def _down(self, _=None):
@@ -225,10 +220,8 @@ class Interpreter(threading.Thread):
             self.s.events.put(("status", f"Intérprete parou: {e}"))
 
     def _run(self) -> None:
-        import keyboard
         audio.init_com()
-        keyboard.on_press_key(self.cfg.hotkey, self._down, suppress=False)
-        keyboard.on_release_key(self.cfg.hotkey, self._up, suppress=False)
+        key_down = hotkey_reader(self.cfg.hotkey)
         mic = audio.get_mic(self.cfg.mic_device)
         try:
             cable = audio.get_speaker(self.cfg.cable_device or "CABLE Input")
@@ -242,6 +235,11 @@ class Interpreter(threading.Thread):
                 cable.player(samplerate=audio.CAP_SR, channels=1, blocksize=self.BLOCK) as p:
             while not self.stop_evt.is_set():
                 block = audio.to_mono(r.record(numframes=self.BLOCK)).astype(np.float32)
+                pressed = key_down()
+                if pressed and not self.ptt:
+                    self._down()
+                elif not pressed and self.ptt:
+                    self._up()
                 if self.ptt:
                     self._feed(block)
                 with self.tts_lock:
@@ -254,3 +252,24 @@ class Interpreter(threading.Thread):
                     else:
                         out = silence
                 p.play(out)
+
+
+# Teclas aceitas para "segure para falar" (códigos de tecla virtual do Windows)
+HOTKEYS = {
+    "right ctrl": 0xA3, "left ctrl": 0xA2, "right alt": 0xA5, "right shift": 0xA1,
+    "f8": 0x77, "f9": 0x78, "f10": 0x79, "pause": 0x13, "scroll lock": 0x91,
+}
+
+
+def hotkey_reader(name: str):
+    """Retorna uma função que diz se a tecla está pressionada AGORA.
+
+    Consulta só esta tecla a cada 20 ms (GetAsyncKeyState). Não instala gancho de
+    teclado, então o app nunca vê o que você digita em outros programas.
+    """
+    vk = HOTKEYS.get((name or "").strip().lower())
+    if vk is None:
+        raise RuntimeError(f"tecla '{name}' não suportada. Use: {', '.join(HOTKEYS)}")
+    import ctypes
+    get = ctypes.windll.user32.GetAsyncKeyState
+    return lambda: bool(get(vk) & 0x8000)
