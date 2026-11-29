@@ -1,0 +1,7 @@
+numpy<2
+soundcard>=0.4.3
+openai>=1.40
+edge-tts>=6.1
+miniaudio>=1.59
+keyboard>=0.13.5
+python-docx>=1.1
