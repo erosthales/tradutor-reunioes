@@ -98,6 +98,13 @@ def layout(app: Path, version: str) -> Path:
     pkg = BUILD / "msix"
     shutil.rmtree(pkg, ignore_errors=True)
     shutil.copytree(app, pkg)
+    # Nomes reservados em pacotes MSIX: a biblioteca python-docx traz um modelo
+    # descompactado com "[Content_Types].xml", que o app não usa (usa default.docx)
+    shutil.rmtree(pkg / "_internal" / "docx" / "templates" / "default-docx-template", ignore_errors=True)
+    for f in list(pkg.rglob("*")):
+        if f.is_file() and f.name.lower() in ("[content_types].xml", "appxmanifest.xml", "appxblockmap.xml",
+                                              "appxsignature.p7x"):
+            f.unlink()
     assets = pkg / "Assets"
     assets.mkdir()
     for name in ("StoreLogo", "Square44x44Logo", "Square150x150Logo", "Wide310x150Logo", "Square310x310Logo"):
@@ -139,7 +146,15 @@ def main() -> None:
     print("\n[4/4] Empacotando…")
     out = DIST / f"Ponte-{a.version}.msix"
     out.unlink(missing_ok=True)
-    run([tool, "pack", "/d", pkg, "/p", out, "/o"])
+    log = BUILD / "makeappx.log"
+    cmd = [str(tool), "pack", "/v", "/d", str(pkg), "/p", str(out), "/o"]
+    print("›", " ".join(cmd))
+    r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    log.write_text((r.stdout or "") + "\n" + (r.stderr or ""), encoding="utf-8")
+    if r.returncode != 0:
+        tail = [l for l in (r.stdout + "\n" + r.stderr).splitlines() if l.strip()][-25:]
+        print("\n".join(tail))
+        raise SystemExit(f"\n✗ O MakeAppx falhou. Detalhes completos em {log}")
     print(f"\n✓ Pronto: {out}\n  Envie este arquivo em Partner Center > seu app > Pacotes.")
 
 
