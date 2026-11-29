@@ -29,6 +29,11 @@ class Overlay(tk.Toplevel):
         self.orig_btn = tk.Button(bar, text="Original: ligado", command=self._toggle, fg="#ccc", bg="#333",
                                   bd=0, activebackground="#444", font=("Segoe UI", 9), padx=6)
         self.orig_btn.pack(side="right", padx=6)
+        # Sempre começa oculta no print/compartilhamento; o botão libera só até fechar o app
+        self.capture_hidden = True
+        self.cap_btn = tk.Button(bar, text="Oculto no print", command=self._toggle_capture, fg="#ccc", bg="#333",
+                                 bd=0, activebackground="#444", font=("Segoe UI", 9), padx=6)
+        self.cap_btn.pack(side="right", padx=6)
 
         self.text = tk.Text(self, bg="#111", fg="white", bd=0, wrap="word", padx=14, pady=8,
                             highlightthickness=0, cursor="arrow")
@@ -46,7 +51,7 @@ class Overlay(tk.Toplevel):
         for wdg in (self.text, bar, self.title_lbl):
             wdg.bind("<Double-Button-1>", lambda e: (self._toggle(), "break")[1])
         self.lines: list = []
-        self.after(200, self._hide_from_capture)
+        self.after(200, self._apply_capture)
 
     def _styles(self):
         f = self.cfg.overlay_font
@@ -54,16 +59,22 @@ class Overlay(tk.Toplevel):
         self.text.tag_configure("tr", foreground="white", font=("Segoe UI Semibold", f))
         self.text.tag_configure("me", foreground="#7fd1ff", font=("Segoe UI Semibold", f))
 
-    def _hide_from_capture(self):
-        """Windows 10 2004+: a janela não aparece para quem vê sua tela no Teams/Zoom."""
+    def _apply_capture(self):
+        """Windows 10 2004+: oculta a janela de prints e de quem vê sua tela no Teams/Zoom."""
         if sys.platform != "win32":
             return
         try:
             import ctypes
             hwnd = ctypes.windll.user32.GetParent(self.winfo_id())
-            ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x11)  # WDA_EXCLUDEFROMCAPTURE
+            ctypes.windll.user32.SetWindowDisplayAffinity(hwnd, 0x11 if self.capture_hidden else 0x0)
         except Exception:
             pass
+
+    def _toggle_capture(self):
+        self.capture_hidden = not self.capture_hidden
+        self.cap_btn.configure(text="Oculto no print" if self.capture_hidden else "Visível no print",
+                               bg="#333" if self.capture_hidden else "#8a5a00")
+        self._apply_capture()
 
     def push(self, line) -> None:
         self.lines = (self.lines + [line])[-30:]   # histórico: role com o mouse para ver
